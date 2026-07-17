@@ -1,0 +1,556 @@
+{
+ "name": "Reply Bot — __CLIENT_NAME__",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "bison-reply-__CLIENT_SLUG__",
+    "options": {}
+   },
+   "id": "2dd6bdd4-9714-4adf-94db-8006bbeda7c6",
+   "name": "Bison Reply Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    -1300,
+    0
+   ],
+   "webhookId": "09e02db8-b9f0-48c0-bd0d-1d0c1295d502"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "93d1f614-a030-4fe1-bc03-a309a0c01405",
+       "leftValue": "={{ (() => { const w = $json.body?.event?.workspace_name || ''; if (w === \"Cody's Team\") return false; const d = ($json.body?.data) || {}; const r = d.reply || {}; if (r.automated_reply === true) return false; const cut = s => String(s || '').split(/\\r?\\nOn .{0,120}wrote:/)[0].split(/\\r?\\n/).filter(l => !l.trim().startsWith('>')).join(' '); const t = (cut(r.text_body) + ' ' + (r.email_subject || '')).toLowerCase(); const junk = /(out of office|out-of-office|automatic reply|auto-reply|autoreply|away from (the |my )?(office|desk)|on (vacation|leave|holiday|annual leave|maternity|paternity|parental leave)|delivery (has )?failed|undeliverable|mailer-daemon|mail delivery (failed|subsystem)|returned to sender|no longer (with|at)|has left|unsubscribe|remove me|opt[- ]?out|stop emailing)/i; return t.trim().length > 0 && !junk.test(t); })() }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "839f8909-4dd2-4215-ac95-4e0f2a8f38ae",
+   "name": "Only Human Replies",
+   "type": "n8n-nodes-base.filter",
+   "typeVersion": 2.2,
+   "position": [
+    -1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "8715a98a-2816-4073-8714-f2f37ece63a7",
+       "name": "leadEmail",
+       "type": "string",
+       "value": "={{ $json.body?.data?.lead?.email || $json.body?.data?.reply?.from_email_address || '' }}"
+      },
+      {
+       "id": "abd40ed9-3edf-4998-a4f8-aab136ab63f1",
+       "name": "leadName",
+       "type": "string",
+       "value": "={{ ((($json.body?.data?.lead?.first_name || '') + ' ' + ($json.body?.data?.lead?.last_name || '')).trim()) || $json.body?.data?.reply?.from_name || 'there' }}"
+      },
+      {
+       "id": "21f877b6-ffcd-4035-be4f-ff35b96e9815",
+       "name": "leadFirstName",
+       "type": "string",
+       "value": "={{ $json.body?.data?.lead?.first_name || (($json.body?.data?.reply?.from_name || '').trim().split(' ')[0]) || 'there' }}"
+      },
+      {
+       "id": "9ebdd45a-f9d8-4d98-b5e4-4dc1b297f27e",
+       "name": "subject",
+       "type": "string",
+       "value": "={{ $json.body?.data?.reply?.email_subject || '' }}"
+      },
+      {
+       "id": "75708b82-b42b-4aa3-9c72-e4c256d05c2d",
+       "name": "replyBody",
+       "type": "string",
+       "value": "={{ (() => { const t = String($json.body?.data?.reply?.text_body || ''); const cut = t.split(/\\r?\\nOn .{0,120}wrote:/)[0]; return cut.split(/\\r?\\n/).filter(l => !l.trim().startsWith('>')).join('\\n').replace(/\\s+/g, ' ').trim(); })() }}"
+      },
+      {
+       "id": "a2b9f6c5-f165-48be-9d8c-254031bc8700",
+       "name": "campaignName",
+       "type": "string",
+       "value": "={{ $json.body?.data?.campaign?.name || 'Unknown campaign' }}"
+      },
+      {
+       "id": "f1cfea30-665f-46b5-a57a-bd7689a9fe1d",
+       "name": "fromAccount",
+       "type": "string",
+       "value": "={{ $json.body?.data?.reply?.primary_to_email_address || $json.body?.data?.sender_email?.email || '' }}"
+      },
+      {
+       "id": "8c639ded-dff4-41a8-9290-a9fe8419238e",
+       "name": "senderFirstName",
+       "type": "string",
+       "value": "={{ (() => { const se = $json.body?.data?.sender_email || {}; const n = (se.name || '').trim().split(' ')[0]; if (n) return n; const lp = ((se.email || '').split('@')[0] || '').split(/[._-]/)[0]; return lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : 'Team'; })() }}"
+      },
+      {
+       "id": "8e0c512e-f8bf-4059-ac0f-e88f26617fa7",
+       "name": "companyDomain",
+       "type": "string",
+       "value": "={{ (($json.body?.data?.lead?.email || '').split('@')[1] || '').toLowerCase() }}"
+      },
+      {
+       "id": "32926c59-d915-4dbe-b4b1-fe2ca606a077",
+       "name": "replyId",
+       "type": "string",
+       "value": "={{ String($json.body?.data?.reply?.id || '') }}"
+      },
+      {
+       "id": "caf4bd1c-5a3b-4635-9c41-5fc559f818b6",
+       "name": "senderEmailId",
+       "type": "string",
+       "value": "={{ String($json.body?.data?.sender_email?.id || '') }}"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "f4f182c7-c946-42b2-85a1-91fa05d378e9",
+   "name": "Normalize",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    -900,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "={{ '__BISON_BASE__/api/replies/' + $('Normalize').item.json.replyId + '/conversation-thread' }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer __BISON_TOKEN__"
+      },
+      {
+       "name": "Accept",
+       "value": "application/json"
+      },
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "id": "578afb23-067d-4dec-b9cf-f47a70e10ae3",
+   "name": "Fetch Thread",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.4,
+   "position": [
+    -700,
+    0
+   ],
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "jsCode": "// Bison GET /api/replies/{id}/conversation-thread — parsed defensively (fallback: the raw reply).\nconst res = $json || {};\nconst d = res.data !== undefined ? res.data : res;\nlet msgs = [];\nconst push = m => { if (m && typeof m === 'object' && (m.text_body || m.html_body || m.email_body)) msgs.push(m); };\nif (Array.isArray(d)) d.forEach(push);\nelse if (d && typeof d === 'object') {\n  for (const k of ['previous_messages','older_messages','newer_messages','messages','thread','replies','data']) {\n    if (Array.isArray(d[k])) d[k].forEach(push);\n  }\n  push(d.current_reply);\n  push(d);\n}\nconst strip = s => String(s || '')\n  .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n  .replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/\\s+/g, ' ').trim();\nconst unquote = s => String(s || '').split(/\\r?\\nOn .{0,120}wrote:/)[0]\n  .split(/\\r?\\n/).filter(l => !l.trim().startsWith('>')).join('\\n');\nmsgs.sort((a, b) => String(a.date_received || a.created_at || '').localeCompare(String(b.date_received || b.created_at || '')));\nconst lines = msgs.slice(-8).map(m => {\n  const sent = String(m.folder || '').toLowerCase() === 'sent';\n  const who = sent ? 'US (our team)' : 'THEM (prospect)';\n  const when = String(m.date_received || m.created_at || '').slice(0, 10);\n  return who + ' — ' + when + ': ' + strip(unquote(m.text_body || '') || m.html_body || m.email_body).slice(0, 700);\n});\nconst N = $('Normalize').item.json;\nif (!lines.length) {\n  return [{ json: { threadText: 'THEM (prospect): ' + String(N.replyBody || '').slice(0, 700), threadCount: 1 } }];\n}\nreturn [{ json: { threadText: lines.join('\\n\\n'), threadCount: msgs.length } }];"
+   },
+   "id": "5c976a2f-10d2-405a-acde-5996192168c0",
+   "name": "Format Thread",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -500,
+    0
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "52c3a000-4d45-48d9-a1c3-e131706d8ca1",
+       "name": "systemPrompt",
+       "type": "string",
+       "value": "__SYSTEM_PROMPT__"
+      },
+      {
+       "id": "bfbeca34-97e4-41d7-9f47-12f04437c31c",
+       "name": "userPrompt",
+       "type": "string",
+       "value": "=A prospect replied on an email thread. Read the FULL thread below, classify their LATEST message, and draft the response we should send.\n\nFULL EMAIL THREAD SO FAR (oldest first - 'US' = our team, 'THEM' = the prospect):\n{{ $('Format Thread').item.json.threadText || '(prior thread unavailable - base your reply on the latest message)' }}\n\nTHE LATEST MESSAGE FROM THE PROSPECT (this is the one you are replying to)\nFrom: {{ $('Normalize').item.json.leadName }} <{{ $('Normalize').item.json.leadEmail }}>\nFirst name: {{ $('Normalize').item.json.leadFirstName }}\nCompany domain: {{ $('Normalize').item.json.companyDomain }}\nCampaign: {{ $('Normalize').item.json.campaignName }}\nSubject: {{ $('Normalize').item.json.subject }}\nMessage:\n{{ $('Normalize').item.json.replyBody }}\n\nOUR SENDING INBOX: {{ $('Normalize').item.json.fromAccount }}\nsenderFirstName (sign the reply with this): {{ $('Normalize').item.json.senderFirstName }}\n\nReturn STRICT JSON only: {\"intent\": \"...\", \"summary\": \"...\", \"suggested_reply\": \"...\"}"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "69b672de-8965-4ef1-9bcf-ac3399896583",
+   "name": "Build AI Request",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    -300,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const provider = '__LLM_PROVIDER__';   // 'anthropic' or 'openrouter'\nconst model = '__LLM_MODEL__';\nconst sys = $json.systemPrompt;\nconst usr = $json.userPrompt;\nlet url, body;\nif (provider === 'anthropic') {\n  url = 'https://api.anthropic.com/v1/messages';\n  body = { model: model, max_tokens: 1024, system: sys, messages: [ { role: 'user', content: usr } ] };\n} else if (provider === 'openrouter') {\n  url = 'https://openrouter.ai/api/v1/chat/completions';\n  body = { model: model, max_tokens: 1024, messages: [ { role: 'system', content: sys }, { role: 'user', content: usr } ] };\n} else {\n  throw new Error('LLM_PROVIDER must be \"anthropic\" or \"openrouter\", got: ' + provider);\n}\nreturn [{ json: { llmUrl: url, llmBody: JSON.stringify(body) } }];"
+   },
+   "id": "2ce54eaf-e0ef-4faf-888a-df88a7a6a9e6",
+   "name": "Build LLM Call",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.llmUrl }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer __LLM_KEY__"
+      },
+      {
+       "name": "x-api-key",
+       "value": "__LLM_KEY__"
+      },
+      {
+       "name": "anthropic-version",
+       "value": "2023-06-01"
+      },
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ $json.llmBody }}",
+    "options": {}
+   },
+   "id": "23bbf54f-01d6-4c85-af07-20f1614f73ec",
+   "name": "Draft Reply (LLM)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.4,
+   "position": [
+    100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const raw = (($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || ($json.content && $json.content[0] && $json.content[0].text) || $json.text || '').toString();\nif (!raw && ($json.error || $json.message)) {\n  throw new Error('LLM call failed: ' + JSON.stringify($json.error || $json.message).slice(0, 300));\n}\nlet p; try { p = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/); p = m ? JSON.parse(m[0]) : { intent: 'other', summary: 'parse failed', suggested_reply: raw }; }\nconst deDash = s => String(s || '')\n  .replace(/(\\d)\\s*[–—]\\s*(\\d)/g, '$1-$2')\n  .replace(/\\s*[—–]\\s*/g, ', ')\n  .replace(/(\\s)--(\\s)/g, ', ');\nreturn [{ json: { intent: p.intent || 'other', summary: deDash(p.summary || ''), suggested_reply: deDash(p.suggested_reply || '') } }];"
+   },
+   "id": "ec07ba5d-445c-4fb1-b621-66215aa05397",
+   "name": "Parse AI Reply",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    300,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "fe028ee9-6f9d-4dc4-9e7b-a05d94c2595e",
+       "leftValue": "={{ ['out_of_office','unsubscribe'].includes($json.intent) }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "8762c98c-afc6-4ad5-83b5-f13c527d74d1",
+   "name": "Drop OOO / Unsubscribe?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    500,
+    0
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "3c015aca-544b-40e6-aa56-bd02ea5d852c",
+   "name": "Dropped (no card)",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    700,
+    -160
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const N = $('Normalize').item.json;\nconst AI = $('Parse AI Reply').item.json;\nconst cut = (s, n) => String(s || '').slice(0, n);\nconst ids = JSON.stringify({ cl: '__CLIENT_SLUG__', e: cut(N.leadEmail, 254), f: cut(N.leadFirstName, 40), n: cut(N.campaignName, 100), i: AI.intent, su: cut(AI.summary, 150), r: N.replyId, si: N.senderEmailId });\nconst payload = {\n  channel: '__SLACK_CHANNEL_ID__',\n  text: 'New reply from ' + (N.leadName || N.leadEmail),\n  unfurl_links: false,\n  blocks: [\n    { type: 'section', text: { type: 'mrkdwn', text: '📩 *New email reply — ' + cut(N.campaignName, 150) + '*\\n*From:* ' + cut(N.leadName, 80) + ' (' + N.leadEmail + ')\\n*Subject:* ' + cut(N.subject, 200) } },\n    { type: 'section', text: { type: 'mrkdwn', text: '> ' + cut((N.replyBody || '').replace(/\\n/g, '\\n> '), 2800) } },\n    { type: 'section', block_id: 'ob_draft', text: { type: 'mrkdwn', text: '*Suggested reply:*\\n' + cut(AI.suggested_reply, 2800) } },\n    { type: 'context', elements: [{ type: 'mrkdwn', text: 'intent: `' + AI.intent + '` · ' + cut(AI.summary, 140) }] },\n    { type: 'actions', block_id: 'ob_actions', elements: [\n      { type: 'button', action_id: 'ob_send', style: 'primary', text: { type: 'plain_text', text: '✅ Send', emoji: true }, value: ids },\n      { type: 'button', action_id: 'ob_edit', text: { type: 'plain_text', text: '✏️ Edit', emoji: true }, value: ids },\n      { type: 'button', action_id: 'ob_skip', style: 'danger', text: { type: 'plain_text', text: '⏭️ Skip', emoji: true }, value: ids }\n    ] }\n  ]\n};\nreturn [{ json: { payload } }];"
+   },
+   "id": "d9bb9b5f-2078-42fc-bfa2-dbe5746795e4",
+   "name": "Build Slack Blocks",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    700,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://slack.com/api/chat.postMessage",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "Bearer __SLACK_BOT_TOKEN__"
+      },
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.payload) }}",
+    "options": {}
+   },
+   "id": "f4717e83-9178-4281-823c-09932c86be9d",
+   "name": "Post to Slack",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.4,
+   "position": [
+    900,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "content": "1️⃣ Receive & clean — EmailBison fires this webhook on lead_replied. Drop auto-replies / OOO / bounces / unsubscribes, then normalize the fields we need. The webhook body is FLAT: { event, data } — see docs/BISON_NOTES.md.",
+    "height": 140,
+    "width": 660,
+    "color": 4
+   },
+   "id": "fbb042e6-a39a-4e65-9f01-35174eedc6a2",
+   "name": "Note adf5a3",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -1360,
+    -300
+   ]
+  },
+  {
+   "parameters": {
+    "content": "2️⃣ Ground & draft — fetch the full Bison conversation thread (best-effort), then the LLM classifies the reply's intent and drafts a response grounded in the thread + this client's context file. Provider (Anthropic or OpenRouter) comes from agency.conf, with an optional per-client override in client.conf.",
+    "height": 140,
+    "width": 660,
+    "color": 5
+   },
+   "id": "a9e2f9b0-3ff5-471e-b7fb-dd1a75b0735a",
+   "name": "Note b2cecf",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -660,
+    -300
+   ]
+  },
+  {
+   "parameters": {
+    "content": "3️⃣ Human approval — OOO/unsubscribe are dropped silently; every real reply becomes a Slack card with ✅ Send / ✏️ Edit / ⏭️ Skip buttons in this client's channel. Nothing is ever sent without a human click.",
+    "height": 140,
+    "width": 620,
+    "color": 6
+   },
+   "id": "b108ed89-687b-4608-8bb9-04fff80648db",
+   "name": "Note 296ab8",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    40,
+    -300
+   ]
+  }
+ ],
+ "connections": {
+  "Bison Reply Webhook": {
+   "main": [
+    [
+     {
+      "node": "Only Human Replies",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Only Human Replies": {
+   "main": [
+    [
+     {
+      "node": "Normalize",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalize": {
+   "main": [
+    [
+     {
+      "node": "Fetch Thread",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch Thread": {
+   "main": [
+    [
+     {
+      "node": "Format Thread",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Format Thread": {
+   "main": [
+    [
+     {
+      "node": "Build AI Request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build AI Request": {
+   "main": [
+    [
+     {
+      "node": "Build LLM Call",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build LLM Call": {
+   "main": [
+    [
+     {
+      "node": "Draft Reply (LLM)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Draft Reply (LLM)": {
+   "main": [
+    [
+     {
+      "node": "Parse AI Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Parse AI Reply": {
+   "main": [
+    [
+     {
+      "node": "Drop OOO / Unsubscribe?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Drop OOO / Unsubscribe?": {
+   "main": [
+    [
+     {
+      "node": "Dropped (no card)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Build Slack Blocks",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build Slack Blocks": {
+   "main": [
+    [
+     {
+      "node": "Post to Slack",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

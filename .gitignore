@@ -1,0 +1,13 @@
+# Secrets live in these - never commit them.
+agency.conf
+build/
+
+# Real client folders (tokens + private client context). The template and the
+# fictional example stay in the repo.
+clients/*
+!clients/_template/
+!clients/example-inc/
+
+# OS noise
+.DS_Store
+Thumbs.db

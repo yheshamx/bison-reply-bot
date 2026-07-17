@@ -1,0 +1,25 @@
+# Agency-wide settings, shared by every client instance.
+# Copy this file to  agency.conf  (same folder) and fill in real values.
+# agency.conf is gitignored - it holds secrets and must never be committed.
+
+# --- Slack (one app serves all clients) -------------------------------------
+# Bot User OAuth Token from your Slack app: OAuth & Permissions -> starts with xoxb-
+SLACK_BOT_TOKEN=xoxb-REPLACE-ME
+
+# Your Slack workspace/team id (starts with T). Open Slack in a browser:
+# the URL looks like https://app.slack.com/client/T0XXXXXXX/... - that T0XXXXXXX.
+SLACK_TEAM_ID=T0REPLACEME
+
+# --- LLM (default for all clients; can be overridden per client) -------------
+# LLM_PROVIDER: "openrouter" (one key, any model) or "anthropic" (direct Anthropic API)
+LLM_PROVIDER=openrouter
+
+# Model id. Examples:
+#   openrouter: anthropic/claude-sonnet-5    (or anthropic/claude-opus-4.8 for higher quality)
+#   anthropic:  claude-sonnet-5
+LLM_MODEL=anthropic/claude-sonnet-5
+
+# The API key for the provider above.
+#   openrouter: https://openrouter.ai/keys        (starts with sk-or-)
+#   anthropic:  https://console.anthropic.com/    (starts with sk-ant-)
+LLM_KEY=sk-REPLACE-ME
